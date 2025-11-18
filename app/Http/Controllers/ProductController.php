@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\AddProductRequest;
 use App\Models\Product;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class ProductController extends Controller{
@@ -26,5 +27,17 @@ class ProductController extends Controller{
             "message" => "Product created successfully",
             "product" => $resp
         ], 200);
+    }
+
+    public function index(Request $request){
+        $search = $request->input("search");
+        $user = Auth::user();
+        $resp = Product::where("user_id", $user->id)
+        ->when($search, fn($q) => $q->where("name", "LIKE", "%$search%"))
+        ->get();
+        return response()->json([
+            "message" => "Product fetched",
+            "data" => $resp
+        ]);
     }
 }
